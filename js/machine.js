@@ -368,31 +368,49 @@
     };
 
     this.findXPos = function (e) {
-      var xpos = 0;
+      var clientX = 0;
 
       if (e.touches && e.touches.length) {
-        xpos = e.touches[0].clientX - orbium.xpos;
-      } else if (e.clientX) {
-        xpos = e.clientX - orbium.xpos;
-      } else if (e.pageX) {
-        xpos = e.pageX - orbium.xpos;
+        clientX = e.touches[0].clientX;
+      } else if (e.changedTouches && e.changedTouches.length) {
+        clientX = e.changedTouches[0].clientX;
+      } else if (typeof e.clientX === "number") {
+        clientX = e.clientX;
+      } else if (typeof e.pageX === "number") {
+        clientX = e.pageX -
+          (typeof window !== "undefined" ? (window.pageXOffset || 0) : 0);
       }
 
-      return xpos;
+      if (orbium.canv && orbium.canv.getBoundingClientRect) {
+        var rect = orbium.canv.getBoundingClientRect();
+        var scaleX = rect.width > 0 ? orbium.canv.width / rect.width : 1;
+        return (clientX - rect.left) * scaleX;
+      }
+
+      return clientX - orbium.xpos;
     };
 
     this.findYPos = function (e) {
-      var ypos = 0;
+      var clientY = 0;
 
       if (e.touches && e.touches.length) {
-        ypos = e.touches[0].clientY - orbium.ypos;
-      } else if (e.clientY) {
-        ypos = e.clientY - orbium.ypos;
-      } else if (e.pageY) {
-        ypos = e.pageY - orbium.ypos;
+        clientY = e.touches[0].clientY;
+      } else if (e.changedTouches && e.changedTouches.length) {
+        clientY = e.changedTouches[0].clientY;
+      } else if (typeof e.clientY === "number") {
+        clientY = e.clientY;
+      } else if (typeof e.pageY === "number") {
+        clientY = e.pageY -
+          (typeof window !== "undefined" ? (window.pageYOffset || 0) : 0);
       }
 
-      return ypos;
+      if (orbium.canv && orbium.canv.getBoundingClientRect) {
+        var rect = orbium.canv.getBoundingClientRect();
+        var scaleY = rect.height > 0 ? orbium.canv.height / rect.height : 1;
+        return (clientY - rect.top) * scaleY;
+      }
+
+      return clientY - orbium.ypos;
     };
 
     this.checkMouse = function (xtap, ytap) {
@@ -418,6 +436,12 @@
     this.checkTap = function (xtap, ytap) {
       var idx = Math.floor(xtap / orbium.Tile.size);
       var idy = Math.floor((ytap - orbium.Bar.height) / orbium.Tile.size);
+
+      if (idx < 0 || idx >= orbium.Machine.horizTiles ||
+        idy < 0 || idy >= orbium.Machine.vertTiles) {
+        return;
+      }
+
       var count = idy * orbium.Machine.horizTiles + idx;
 
       var target = this.tiles[count];
@@ -426,7 +450,7 @@
         target.tap(xtap, ytap);
       }
 
-      if (orbium.editor.haveSelected()) {
+      if (target && orbium.editor.haveSelected()) {
         if (target instanceof orbium.Counter) {
           orbium.editor.showEdit();
         } else {
@@ -464,7 +488,7 @@
     };
 
     this.startDrag = function (e) {
-      e.stopPropagation();
+      if (e && e.stopPropagation) {e.stopPropagation();}
 
       if (this.xorg === null && this.yorg === null) {
         this.xorg = this.findXPos(e);
@@ -473,7 +497,8 @@
     };
 
     this.moveDrag = function (e) {
-      e.stopPropagation();
+      if (e && e.stopPropagation) {e.stopPropagation();}
+      if (e && e.cancelable && e.preventDefault) {e.preventDefault();}
 
       if (this.xorg !== null && this.yorg !== null) {
         var xcur = this.findXPos(e);
@@ -508,13 +533,21 @@
     };
 
     this.endDrag = function (e) {
-      e.stopPropagation();
+      if (e && e.stopPropagation) {e.stopPropagation();}
+      if (e && e.cancelable && e.preventDefault) {e.preventDefault();}
 
       if (this.xorg !== null && this.yorg !== null) {
         this.checkTap(this.xorg, this.yorg);
         this.xorg = null;
         this.yorg = null;
       }
+    };
+
+    this.cancelDrag = function (e) {
+      if (e && e.stopPropagation) {e.stopPropagation();}
+
+      this.xorg = null;
+      this.yorg = null;
     };
 
     this.showProgress = function (pct) {

@@ -80,6 +80,31 @@
     element.removeEventListener(event, func, true);
   };
 
+  orbium.Util.attachPointerListener = function (element, func) {
+    if (!element) {
+      return;
+    }
+
+    orbium.Util.attachListener(element, "touchstart", function (e) {
+      if (e && e.isTrusted !== false) {
+        orbium.lastTouchTime = new Date().getTime();
+        orbium.has_touch_screen = true;
+      }
+      func(e);
+    });
+
+    orbium.Util.attachListener(element, "mousedown", function (e) {
+      if (e && e.isTrusted !== false && orbium.lastTouchTime &&
+        (new Date().getTime() - orbium.lastTouchTime) < 500) {
+        return;
+      }
+      if (e && e.isTrusted !== false) {
+        orbium.has_touch_screen = false;
+      }
+      func(e);
+    });
+  };
+
   orbium.Util.getRequestParameter = function (name) {
     function getRequestParameters() {
       var result = {};

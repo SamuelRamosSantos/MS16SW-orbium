@@ -42,8 +42,7 @@
       if (!el) {
         return;
       }
-      var evt = orbium.has_touch_screen ? "touchstart" : "mousedown";
-      orbium.Util.attachListener(el, evt, function (e) {
+      orbium.Util.attachPointerListener(el, function (e) {
         stopEvent(e);
         handler(e);
       });
@@ -479,15 +478,9 @@
         edt.appendChild(overlay);
 
         var ol = document.getElementById("" + type);
-        if (orbium.has_touch_screen) {
-          orbium.Util.attachListener(ol, "touchstart", function (e) {
-            orbium.editor.place(e);
-          });
-        } else {
-          orbium.Util.attachListener(ol, "mousedown", function (e) {
-            orbium.editor.place(e);
-          });
-        }
+        orbium.Util.attachPointerListener(ol, function (e) {
+          orbium.editor.place(e);
+        });
 
         if (x === 5) {
           x = 0;
