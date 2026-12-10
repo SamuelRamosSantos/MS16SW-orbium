@@ -420,32 +420,49 @@
       }
     };
 
-    this.findXPos = function (e) {
-      var xpos = 0;
+    // Ponto (clientX/clientY) do evento de mouse ou toque. No touchend a lista
+    // touches já está vazia, então usa changedTouches.
+    var pointerPoint = function (e) {
+      var source = e;
 
       if (e.touches && e.touches.length) {
-        xpos = e.touches[0].clientX - orbium.xpos;
-      } else if (e.clientX) {
-        xpos = e.clientX - orbium.xpos;
-      } else if (e.pageX) {
-        xpos = e.pageX - orbium.xpos;
+        source = e.touches[0];
+      } else if (e.changedTouches && e.changedTouches.length) {
+        source = e.changedTouches[0];
       }
 
-      return xpos;
+      if (typeof source.clientX === "number") {
+        return {x: source.clientX, y: source.clientY};
+      }
+
+      // Navegadores antigos sem clientX: converte de página para viewport
+      return {
+        x: (source.pageX || 0) - (window.pageXOffset || 0),
+        y: (source.pageY || 0) - (window.pageYOffset || 0)
+      };
+    };
+
+    // Converte o ponto do ponteiro para pixels internos do canvas. A posição e
+    // o tamanho exibido vêm de getBoundingClientRect(), que já considera a
+    // centralização, o transform: scale() do palco, o zoom e a rolagem.
+    var canvasPoint = function (e) {
+      var point = pointerPoint(e);
+      var rect = orbium.canv.getBoundingClientRect();
+      var scaleX = rect.width ? orbium.canv.width / rect.width : 1;
+      var scaleY = rect.height ? orbium.canv.height / rect.height : 1;
+
+      return {
+        x: (point.x - rect.left) * scaleX,
+        y: (point.y - rect.top) * scaleY
+      };
+    };
+
+    this.findXPos = function (e) {
+      return canvasPoint(e).x;
     };
 
     this.findYPos = function (e) {
-      var ypos = 0;
-
-      if (e.touches && e.touches.length) {
-        ypos = e.touches[0].clientY - orbium.ypos;
-      } else if (e.clientY) {
-        ypos = e.clientY - orbium.ypos;
-      } else if (e.pageY) {
-        ypos = e.pageY - orbium.ypos;
-      }
-
-      return ypos;
+      return canvasPoint(e).y;
     };
 
     this.checkMouse = function (xtap, ytap) {
