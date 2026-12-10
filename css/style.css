@@ -11,8 +11,30 @@ body {
   user-select: none;
 }
 
+/* Palco com tamanho lógico fixo (1152x784). orbium.resize() define left/top
+   para centralizar e transform: scale() para caber na janela (letterboxing). */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1152px;
+  height: 784px;
+  transform-origin: 0 0;
+  z-index: 1;
+}
+
+#canv {
+  display: block;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
 #pane {
   position: absolute;
+  left: 0;
+  top: 0;
   visibility: hidden;
   cursor: pointer;
   margin: 0;

@@ -5,7 +5,7 @@
 
   <meta charset="utf-8"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta id="vp" name="viewport" content=""/>
+  <meta id="vp" name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 
   <link rel="icon" href="ico/app_16x16.png" sizes="16x16"/>
   <link rel="icon" href="ico/app_32x32.png" sizes="32x32"/>
@@ -82,6 +82,10 @@
   </div>
   <div id="level-progress" role="progressbar" aria-label="Progresso do nível" aria-valuemin="0"><div id="level-progress-fill"></div><span id="level-progress-label"></span></div>
 </div>
+<!-- Palco do jogo: tem sempre 1152x784 px lógicos e é escalado e centralizado
+     por orbium.resize() com transform: scale(). Tudo que fica sobre o tabuleiro
+     mora aqui dentro para acompanhar a mesma escala. -->
+<div id="stage">
 <div id="pane">
   <canvas id="canv" style="position: absolute; visibility: hidden;"></canvas>
 </div>
@@ -207,5 +211,6 @@
 
 <div id="progress0" style="position: absolute; visibility: hidden; background: #808080; z-index: 100;"></div>
 <div id="progress1" style="position: absolute; visibility: hidden; background: #ffffff; z-index: 101;"></div>
+</div>
 </body>
 </html>
