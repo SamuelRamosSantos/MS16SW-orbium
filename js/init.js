@@ -68,9 +68,16 @@
     orbium.Machine.horizTiles = 8;
     orbium.Machine.vertTiles = 5;
 
-    orbium.Tile.size = dimensions.tile_size;
-    orbium.Marble.size = dimensions.marble_size;
-    orbium.Bar.height = dimensions.bar_height;
+    var status = document.getElementById("game-status");
+    var statusSpace = status.offsetHeight + 16;
+    var boardSpace = Math.max(1, avail_height - statusSpace);
+    var fullWidth = dimensions.tile_size * orbium.Machine.horizTiles;
+    var fullHeight = dimensions.tile_size * orbium.Machine.vertTiles + dimensions.bar_height;
+    var boardScale = Math.min(1, avail_width / fullWidth, boardSpace / fullHeight);
+
+    orbium.Tile.size = Math.max(1, Math.floor(dimensions.tile_size * boardScale));
+    orbium.Marble.size = Math.max(1, Math.floor(dimensions.marble_size * boardScale));
+    orbium.Bar.height = Math.max(1, Math.floor(dimensions.bar_height * boardScale));
 
     orbium.gfx_path = dimensions.gfx_path;
 
@@ -120,11 +127,11 @@
       orbium.ypos = Math.round((avail_height*0.009)); // Hack
     } else {
       orbium.xpos = Math.round(avail_width/2-orbium.width/2);
-      orbium.ypos = Math.round(avail_height/2-orbium.height/2);
+      orbium.ypos = Math.round(Math.min((avail_height - orbium.height) / 2,
+        boardSpace - orbium.height));
     }
 
-    document.getElementById("level-progress").style.setProperty("--board-right",
-      (orbium.xpos + orbium.width) + "px");
+    status.style.setProperty("--board-right", (orbium.xpos + orbium.width) + "px");
 
     orbium.pane = document.getElementById("pane");
     orbium.pane.style.width = "" + orbium.width + "px";
@@ -142,10 +149,12 @@
 
     // Calculate scale and set viewport, will fill screen precisely
     var scale = 1.0;
+    var heightWithStatus = orbium.ypos + orbium.height + statusSpace;
     if (navigator.userAgent.indexOf("iPhone") !== -1) {
-      scale = (1 / ratio) * (avail_height / orbium.height);
+      scale = (1 / ratio) * (avail_height / heightWithStatus);
     } else if (navigator.userAgent.indexOf("iPad") !== -1) {
-      scale = (1 / ratio) * (avail_width / orbium.width);
+      scale = (1 / ratio) * Math.min(avail_width / orbium.width,
+        avail_height / heightWithStatus);
     }
 
     var vp_value = "width=device-width, ";

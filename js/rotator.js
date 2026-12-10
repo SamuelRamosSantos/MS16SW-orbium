@@ -8,6 +8,7 @@
     var blockc = null;
     var fullc = null;
     var stage = null;
+    var pendingCheck = false;
 
     this.construct = function () {
       this.orientation = orbium.Util.generateRandomIndex(3);
@@ -175,6 +176,7 @@
 
       var dockee = new orbium.Dockee(that, pos, color, frame);
       orbium.Util.addArrayElement(dockees, dockee);
+      pendingCheck = dockees.length === 4;
 
       if (orbium.player !== undefined) {
         orbium.player.play("dock");
@@ -214,7 +216,7 @@
       }
     };
 
-    var explode = function () {
+    var explode = function (objective) {
       orbium.player.play("explode");
 
       if (orbium.stats !== undefined) {
@@ -222,8 +224,9 @@
       }
 
       that.broken = true;
-      orbium.machine.updateLevelProgress();
       fullc = 0;
+      orbium.machine.recordHit(objective, that);
+      orbium.machine.updateLevelProgress();
     };
 
     var countSame = function () {
@@ -241,42 +244,41 @@
     };
 
     this.checkFull = function () {
-      var again = false;
+      if (fullc !== -1 || dockees.length !== 4) {
+        return false;
+      }
 
-      // Only bother to check if not exploding and 4 is docked
-      if (fullc === -1 && dockees.length === 4) {
-        if (orbium.machine.matcher !== null &&
-          orbium.machine.matcher.active()) {
-          if (orbium.machine.matcher.matches(pattern())) {
-            orbium.machine.matcher.deactivate();
+      var machine = orbium.machine;
+      var matcher = machine.matcher;
+      var sequencer = machine.sequencer;
+      var objective = this;
+      var matches;
 
-            explode();
-
-            again = true;
-          }
-        } else {
-          if (countSame() === 4) {
-            if (orbium.machine.sequencer !== null &&
-              orbium.machine.sequencer.active()) {
-              var matchColor = dockees[0].color;
-
-              if (orbium.machine.sequencer.matches(matchColor)) {
-                orbium.machine.sequencer.advance();
-
-                explode();
-
-                again = true;
-              }
-            } else {
-              explode();
-
-              again = true;
-            }
+      if (matcher !== null && matcher.active()) {
+        objective = matcher;
+        matches = matcher.matches(pattern());
+        if (matches) {
+          matcher.deactivate();
+        }
+      } else {
+        matches = countSame() === 4;
+        if (sequencer !== null && sequencer.active()) {
+          objective = sequencer;
+          matches = matches && sequencer.matches(dockees[0].color);
+          if (matches) {
+            sequencer.advance();
           }
         }
       }
 
-      return again;
+      if (matches) {
+        explode(objective);
+      } else if (pendingCheck) {
+        machine.recordMiss(objective);
+      }
+
+      pendingCheck = false;
+      return matches;
     };
 
     this.triggerLaunchPosition = function (xtap, ytap) {
@@ -704,9 +706,10 @@
           dockees[i].place();
         }
 
-        // If matcher is present check for full tiles on rotate
-        if (orbium.machine.matcher !== null) {
-          orbium.machine.checkRotatorsFull();
+        var machine = orbium.machine;
+        if (machine.matcher !== null) {
+          pendingCheck = dockees.length === 4 && machine.matcher.active();
+          machine.checkRotatorsFull();
         }
 
         judderc = -1;

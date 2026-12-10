@@ -340,24 +340,47 @@ body {
   -webkit-text-stroke: 0;
 }
 
-#level-progress {
+#game-status {
+  --status-right: max(16px, calc(100vw - var(--board-right, 100vw) + 16px));
   position: fixed;
-  right: max(16px, calc(100vw - var(--board-right, 100vw) + 16px));
-  bottom: 24px;
-  width: min(320px, calc(100% - 32px));
+  right: var(--status-right);
+  bottom: 8px;
+  width: min(528px, calc(100vw - var(--status-right) - 16px));
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  z-index: 17;
+  pointer-events: none;
+}
+
+#game-score,
+#level-progress {
   height: 24px;
   box-sizing: border-box;
   border: 1px solid #cccccc;
   border-radius: 3px;
-  overflow: hidden;
   background: #222222;
   color: white;
   font-size: 14px;
   line-height: 22px;
   text-align: center;
-  z-index: 17;
-  pointer-events: none;
   visibility: hidden;
+}
+
+#game-score {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#level-progress {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+  overflow: hidden;
 }
 
 #level-progress-fill {
@@ -369,4 +392,16 @@ body {
 #level-progress-label {
   position: relative;
   text-shadow: 0 1px 2px black;
+}
+
+@media (max-width: 540px) {
+  #game-status {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #level-progress {
+    flex: auto;
+    max-width: none;
+  }
 }

@@ -558,13 +558,13 @@
       compl.style.visibility = "hidden";
     };
 
-    this.updateStart = function () {
+    this.updateStart = function (continueGame) {
       if (orbium.has_touch_screen) {
         orbium.Util.detachListener(start, "touchstart", startFunc);
-        orbium.Util.attachListener(start, "touchstart", startFunc = function() {orbium.menu.start();});
+        orbium.Util.attachListener(start, "touchstart", startFunc = function() {orbium.menu.start(continueGame);});
       } else {
         orbium.Util.detachListener(start, "mousedown", startFunc);
-        orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.start();});
+        orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.start(continueGame);});
       }
 
       start.innerHTML = "START";
@@ -764,7 +764,7 @@
       this.start();
     };
 
-    this.start = function () {
+    this.start = function (continueGame) {
       orbium.editor.selected = null;
 
       this.hideMain();
@@ -773,7 +773,7 @@
       orbium.editor.hideEdit();
 
       orbium.tutorial.reset();
-      orbium.machine.startLevel();
+      orbium.machine.startLevel(continueGame);
       orbium.sign.show();
     };
 
@@ -1032,23 +1032,25 @@
     };
 
     this.playNext = function () {
-      if (orbium.machine.levnr === orbium.level.length-1) {
+      var continueGame = orbium.machine.levnr < orbium.level.length - 1;
+      if (!continueGame) {
         orbium.machine.levnr = -1;
       }
 
       orbium.machine.nextLevel();
-      this.restart();
+      this.start(continueGame);
     };
 
     this.compb = function () {
       this.hideCompl();
 
-      if (orbium.machine.levnr === orbium.level.length - 1) {
+      var continueGame = orbium.machine.levnr < orbium.level.length - 1;
+      if (!continueGame) {
         orbium.machine.levnr = -1;
       }
 
       orbium.machine.nextLevel();
-      this.updateRestart();
+      this.updateStart(continueGame);
       this.showMain();
     };
 

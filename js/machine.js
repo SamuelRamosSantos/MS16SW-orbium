@@ -1,5 +1,16 @@
 (function (orbium, undefined) {
+  const HIT_POINTS = 10;
+  const FIRST_ATTEMPT_POINTS = 5;
+  const STREAK_POINTS = 15;
+  const STREAK_INTERVAL = 3;
+  const KEY_COMPLETION_POINTS = 50;
+
   orbium.Machine = function () {
+    var points = 0;
+    var streak = 0;
+    var missedObjectives = new Set();
+    var keyCompleted = false;
+
     this.lane = null;
     this.tiles = null;
     this.marbles = null;
@@ -66,6 +77,8 @@
       }
 
       this.levnr++;
+      missedObjectives.clear();
+      keyCompleted = false;
 
       // O cronômetro recomeça a cada fase carregada ou reiniciada
       if (orbium.stopwatch !== undefined) {
@@ -213,8 +226,15 @@
       this.nextLevel();
     };
 
-    this.startLevel = function () {
+    this.startLevel = function (continueGame) {
+      if (!continueGame) {
+        points = 0;
+        streak = 0;
+        missedObjectives.clear();
+      }
+
       this.paused = false;
+      updateScore();
       this.updateLevelProgress();
       this.lane.injectMarble();
 
@@ -248,13 +268,8 @@
     };
 
     this.restartLevel = function () {
-      this.paused = false;
       this.resetLevel();
-      this.lane.injectMarble();
-
-      if (orbium.stats !== undefined) {
-        orbium.stats.startAttempt(this.levnr);
-      }
+      this.startLevel();
     };
 
     this.failLevel = function (msg) {
@@ -342,20 +357,58 @@
       progress.setAttribute("aria-valuetext", label);
     };
 
-    this.checkLevelComplete = function () {
-      var complete = true;
-
-      for (var i = 0, j = this.tiles.length; i < j; i++) {
-        var tile = this.tiles[i];
-
-        if (tile instanceof orbium.Rotator) {
-          if (!tile.broken) {
-            complete = false;
-          }
+    var isLevelComplete = function () {
+      for (var i = 0; i < that.tiles.length; i++) {
+        var tile = that.tiles[i];
+        if (tile instanceof orbium.Rotator && !tile.broken) {
+          return false;
         }
       }
 
-      if (complete) {
+      return true;
+    };
+
+    var updateScore = function () {
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      var score = document.getElementById("game-score");
+      if (score) {
+        document.getElementById("score-points").textContent = points;
+        document.getElementById("score-streak").textContent = streak;
+        score.style.visibility = "visible";
+      }
+    };
+
+    this.recordMiss = function (objective) {
+      missedObjectives.add(objective);
+      streak = 0;
+      updateScore();
+    };
+
+    this.recordHit = function (objective, rotator) {
+      points += HIT_POINTS;
+      if (!missedObjectives.delete(objective)) {
+        points += FIRST_ATTEMPT_POINTS;
+      }
+      missedObjectives.delete(rotator);
+
+      streak++;
+      if (streak % STREAK_INTERVAL === 0) {
+        points += STREAK_POINTS;
+      }
+
+      if (!keyCompleted && isLevelComplete()) {
+        keyCompleted = true;
+        points += KEY_COMPLETION_POINTS;
+      }
+
+      updateScore();
+    };
+
+    this.checkLevelComplete = function () {
+      if (isLevelComplete()) {
         this.paused = true;
         this.updateLevelProgress();
 
