@@ -165,8 +165,10 @@
         };
       }
 
-      var left = orbium.xpos + orbium.Marble.size;
-      var top = orbium.ypos + orbium.Marble.size;
+      var baseX = orbium.stage ? 0 : orbium.xpos;
+      var baseY = orbium.stage ? 0 : orbium.ypos;
+      var left = baseX + orbium.Marble.size;
+      var top = baseY + orbium.Marble.size;
       var width = orbium.width - orbium.Marble.size * 2;
       var height = orbium.height - orbium.Marble.size * 2;
       var textShadow = Math.round(orbium.Tile.size / shadowFactor);
@@ -249,48 +251,60 @@
       compb.style.fontSize = "" + fontSize + "px";
     };
 
-    this.setupTouchEvents = function () {
-      orbium.Util.attachListener(start, "touchstart",
-                startFunc = function() {orbium.menu.start();});
-      orbium.Util.attachListener(select, "touchstart", function() {orbium.menu.select();});
-      orbium.Util.attachListener(settings, "touchstart", function() {orbium.menu.settings();});
-      orbium.Util.attachListener(about, "touchstart", function() {orbium.menu.about();});
+    var eventsBound = false;
 
-      orbium.Util.attachListener(pack, "touchstart", function() {orbium.menu.changePack();});
-      orbium.Util.attachListener(edit, "touchstart", function() {orbium.editor.edit();});
-      orbium.Util.attachListener(play, "touchstart", function() {orbium.menu.start();});
-      orbium.Util.attachListener(lvlb, "touchstart", function() {orbium.menu.lvlb();});
+    this.setupEvents = function () {
+      if (eventsBound) {
+        return;
+      }
+      eventsBound = true;
 
-      orbium.Util.attachListener(support, "touchstart", function() {orbium.menu.support();});
-      orbium.Util.attachListener(credits, "touchstart", function() {orbium.menu.credits();});
-      orbium.Util.attachListener(abob, "touchstart", function() {orbium.menu.abob();});
+      var bind = orbium.Util.attachPointerListener;
 
-      orbium.Util.attachListener(sound, "touchstart", function() {orbium.menu.toggleSound();});
-      orbium.Util.attachListener(tutorial, "touchstart", function() {orbium.menu.toggleTutorial();});
-      orbium.Util.attachListener(limits, "touchstart", function() {orbium.menu.toggleLimits();});
-      orbium.Util.attachListener(stats, "touchstart", function() {orbium.menu.stats();});
-      orbium.Util.attachListener(statb, "touchstart", function() {orbium.menu.statb();});
-      orbium.Util.attachListener(settb, "touchstart", function() {orbium.menu.settb();});
+      bind(start, function () {
+        if (startFunc) {
+          startFunc();
+        }
+      });
+      bind(select, function () {orbium.menu.select();});
+      bind(settings, function () {orbium.menu.settings();});
+      bind(about, function () {orbium.menu.about();});
 
-      orbium.Util.attachListener(debug, "touchstart", function() {orbium.menu.debug();});
-      orbium.Util.attachListener(reset, "touchstart", function() {orbium.menu.reset();});
-      orbium.Util.attachListener(unlock, "touchstart", function() {orbium.menu.unlock();});
-      orbium.Util.attachListener(editoron, "touchstart", function() {orbium.menu.editoron();});
-      orbium.Util.attachListener(perfon, "touchstart", function() {orbium.menu.perfon();});
-      orbium.Util.attachListener(connecton, "touchstart", function() {orbium.menu.connecton();});
+      bind(pack, function () {orbium.menu.changePack();});
+      bind(edit, function () {orbium.editor.edit();});
+      bind(play, function () {orbium.menu.start();});
+      bind(lvlb, function () {orbium.menu.lvlb();});
 
-      orbium.Util.attachListener(logo, "touchstart", function() {orbium.menu.logo();});
+      bind(support, function () {orbium.menu.support();});
+      bind(credits, function () {orbium.menu.credits();});
+      bind(abob, function () {orbium.menu.abob();});
 
-      orbium.Util.attachListener(credb, "touchstart", function() {orbium.menu.credb();});
+      bind(sound, function () {orbium.menu.toggleSound();});
+      bind(tutorial, function () {orbium.menu.toggleTutorial();});
+      bind(limits, function () {orbium.menu.toggleLimits();});
+      bind(stats, function () {orbium.menu.stats();});
+      bind(statb, function () {orbium.menu.statb();});
+      bind(settb, function () {orbium.menu.settb();});
 
-      orbium.Util.attachListener(retry, "touchstart", function() {orbium.menu.retry();});
-      orbium.Util.attachListener(failb, "touchstart", function() {orbium.menu.failb();});
+      bind(debug, function () {orbium.menu.debug();});
+      bind(reset, function () {orbium.menu.reset();});
+      bind(unlock, function () {orbium.menu.unlock();});
+      bind(editoron, function () {orbium.menu.editoron();});
+      bind(perfon, function () {orbium.menu.perfon();});
+      bind(connecton, function () {orbium.menu.connecton();});
 
-      orbium.Util.attachListener(nextl, "touchstart", function() {orbium.menu.playNext();});
-      orbium.Util.attachListener(compb, "touchstart", function() {orbium.menu.compb();});
+      bind(logo, function () {orbium.menu.logo();});
 
-      orbium.Util.attachListener(contact, "touchstart", function() {orbium.menu.contact();});
-      orbium.Util.attachListener(gfx, "touchstart", function() {orbium.menu.gfx();});
+      bind(credb, function () {orbium.menu.credb();});
+
+      bind(retry, function () {orbium.menu.retry();});
+      bind(failb, function () {orbium.menu.failb();});
+
+      bind(nextl, function () {orbium.menu.playNext();});
+      bind(compb, function () {orbium.menu.compb();});
+
+      bind(contact, function () {orbium.menu.contact();});
+      bind(gfx, function () {orbium.menu.gfx();});
 
       this.updateStart();
       this.updateSound();
@@ -298,52 +312,12 @@
       this.updateLimits();
     };
 
+    this.setupTouchEvents = function () {
+      this.setupEvents();
+    };
+
     this.setupMouseEvents = function () {
-      orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.start();});
-      orbium.Util.attachListener(select, "mousedown", function() {orbium.menu.select();});
-      orbium.Util.attachListener(settings, "mousedown", function() {orbium.menu.settings();});
-      orbium.Util.attachListener(about, "mousedown", function() {orbium.menu.about();});
-
-      orbium.Util.attachListener(pack, "mousedown", function() {orbium.menu.changePack();});
-      orbium.Util.attachListener(edit, "mousedown", function() {orbium.editor.edit();});
-      orbium.Util.attachListener(play, "mousedown", function() {orbium.menu.start();});
-      orbium.Util.attachListener(lvlb, "mousedown", function() {orbium.menu.lvlb();});
-
-      orbium.Util.attachListener(support, "mousedown", function() {orbium.menu.support();});
-      orbium.Util.attachListener(credits, "mousedown", function() {orbium.menu.credits();});
-      orbium.Util.attachListener(abob, "mousedown", function() {orbium.menu.abob();});
-
-      orbium.Util.attachListener(sound, "mousedown", function() {orbium.menu.toggleSound();});
-      orbium.Util.attachListener(tutorial, "mousedown", function() {orbium.menu.toggleTutorial();});
-      orbium.Util.attachListener(limits, "mousedown", function() {orbium.menu.toggleLimits();});
-      orbium.Util.attachListener(stats, "mousedown", function() {orbium.menu.stats();});
-      orbium.Util.attachListener(statb, "mousedown", function() {orbium.menu.statb();});
-      orbium.Util.attachListener(settb, "mousedown", function() {orbium.menu.settb();});
-
-      orbium.Util.attachListener(debug, "mousedown", function() {orbium.menu.debug();});
-      orbium.Util.attachListener(reset, "mousedown", function() {orbium.menu.reset();});
-      orbium.Util.attachListener(unlock, "mousedown", function() {orbium.menu.unlock();});
-      orbium.Util.attachListener(editoron, "mousedown", function() {orbium.menu.editoron();});
-      orbium.Util.attachListener(perfon, "mousedown", function() {orbium.menu.perfon();});
-      orbium.Util.attachListener(connecton, "mousedown", function() {orbium.menu.connecton();});
-
-      orbium.Util.attachListener(logo, "mousedown", function() {orbium.menu.logo();});
-
-      orbium.Util.attachListener(credb, "mousedown", function() {orbium.menu.credb();});
-
-      orbium.Util.attachListener(retry, "mousedown", function() {orbium.menu.retry();});
-      orbium.Util.attachListener(failb, "mousedown", function() {orbium.menu.failb();});
-
-      orbium.Util.attachListener(nextl, "mousedown", function() {orbium.menu.playNext();});
-      orbium.Util.attachListener(compb, "mousedown", function() {orbium.menu.compb();});
-
-      orbium.Util.attachListener(contact, "mousedown", function() {orbium.menu.contact();});
-      orbium.Util.attachListener(gfx, "mousedown", function() {orbium.menu.gfx();});
-
-      this.updateStart();
-      this.updateSound();
-      this.updateTutorial();
-      this.updateLimits();
+      this.setupEvents();
     };
 
     this.showMain = function () {
@@ -493,11 +467,12 @@
     };
 
     this.showLgo = function () {
+      var baseX = orbium.stage ? 0 : orbium.xpos;
+      var baseY = orbium.stage ? 0 : orbium.ypos;
       menu.style.visibility = "visible";
-      menu.style.left = "" + orbium.xpos + "px";
-      menu.style.top = "" + orbium.ypos + "px";
+      menu.style.left = "" + baseX + "px";
+      menu.style.top = "" + baseY + "px";
       menu.style.width = "" + orbium.width + "px";
-      menu.style.height = "" + orbium.height + "px";
       menu.style.height = "" + orbium.height + "px";
       menu.style.webkitBorderRadius = "0px";
       menu.style.mozBorderRadius = "0px";
@@ -559,40 +534,19 @@
     };
 
     this.updateStart = function () {
-      if (orbium.has_touch_screen) {
-        orbium.Util.detachListener(start, "touchstart", startFunc);
-        orbium.Util.attachListener(start, "touchstart", startFunc = function() {orbium.menu.start();});
-      } else {
-        orbium.Util.detachListener(start, "mousedown", startFunc);
-        orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.start();});
-      }
-
+      startFunc = function () {orbium.menu.start();};
       start.innerHTML = "START";
       resumable = false;
     };
 
     this.updateRestart = function () {
-      if (orbium.has_touch_screen) {
-        orbium.Util.detachListener(start, "touchstart", startFunc);
-        orbium.Util.attachListener(start, "touchstart", startFunc = function() {orbium.menu.restart();});
-      } else {
-        orbium.Util.detachListener(start, "mousedown", startFunc);
-        orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.restart();});
-      }
-
+      startFunc = function () {orbium.menu.restart();};
       start.innerHTML = "START";
       resumable = false;
     };
 
     this.updateResume = function () {
-      if (orbium.has_touch_screen) {
-        orbium.Util.detachListener(start, "touchstart", startFunc);
-        orbium.Util.attachListener(start, "touchstart", startFunc = function() {orbium.menu.resume();});
-      } else {
-        orbium.Util.detachListener(start, "mousedown", startFunc);
-        orbium.Util.attachListener(start, "mousedown", startFunc = function() {orbium.menu.resume();});
-      }
-
+      startFunc = function () {orbium.menu.resume();};
       start.innerHTML = "RESUME";
       resumable = true;
     };

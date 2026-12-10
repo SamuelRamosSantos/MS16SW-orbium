@@ -24,8 +24,10 @@
       var fontSize = Math.round(orbium.Tile.size / textFactor);
 
       // Canto superior direito da barra
-      var left = orbium.xpos + orbium.width - width - margin;
-      var top = orbium.ypos + margin;
+      var baseX = orbium.stage ? 0 : orbium.xpos;
+      var baseY = orbium.stage ? 0 : orbium.ypos;
+      var left = baseX + orbium.width - width - margin;
+      var top = baseY + margin;
 
       stopwatch0.style.left = "" + left + "px";
       stopwatch0.style.top = "" + top + "px";

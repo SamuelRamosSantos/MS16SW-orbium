@@ -113,8 +113,10 @@
 
       var entry = entries[current];
 
-      var left = orbium.xpos + entry.left;
-      var top = orbium.ypos + entry.top;
+      var baseX = orbium.stage ? 0 : orbium.xpos;
+      var baseY = orbium.stage ? 0 : orbium.ypos;
+      var left = baseX + entry.left;
+      var top = baseY + entry.top;
       var width = entry.width;
       var height = entry.height;
       var fontSize = Math.round(orbium.Tile.size / textFactor);

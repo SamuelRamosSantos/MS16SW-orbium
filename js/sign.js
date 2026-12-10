@@ -22,8 +22,10 @@
     };
 
     this.show = function () {
-      var left = Math.round(orbium.xpos + orbium.Marble.size / 3);
-      var top = Math.round(orbium.ypos + orbium.Marble.size / 3);
+      var baseX = orbium.stage ? 0 : orbium.xpos;
+      var baseY = orbium.stage ? 0 : orbium.ypos;
+      var left = Math.round(baseX + orbium.Marble.size / 3);
+      var top = Math.round(baseY + orbium.Marble.size / 3);
       var width = Math.round(orbium.Marble.size * 2.5);
       var height = Math.round(orbium.Marble.size * 1.5);
       var fontSize = Math.round(orbium.Tile.size / textFactor);

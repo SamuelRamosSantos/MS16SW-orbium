@@ -441,10 +441,13 @@
     // Called once per frame from the animation loop
     this.update = function () {
       if (active && playing()) {
+        var baseX = orbium.stage ? 0 : orbium.xpos;
+        var baseY = orbium.stage ? 0 : orbium.ypos;
+
         cursor0.style.left = "" +
-          (orbium.xpos + cx * orbium.Tile.size) + "px";
+          (baseX + cx * orbium.Tile.size) + "px";
         cursor0.style.top = "" +
-          (orbium.ypos + orbium.Bar.height + cy * orbium.Tile.size) + "px";
+          (baseY + orbium.Bar.height + cy * orbium.Tile.size) + "px";
         cursor0.style.visibility = "visible";
 
         // Green cursor when a marble is ready to leave this rotator, and a
@@ -458,8 +461,8 @@
           var ring = Math.round(orbium.Marble.size * 1.5);
           var offset = Math.round((ring - orbium.Marble.size) / 2);
 
-          launch0.style.left = "" + (orbium.xpos + pos.x - offset) + "px";
-          launch0.style.top = "" + (orbium.ypos + pos.y - offset) + "px";
+          launch0.style.left = "" + (baseX + pos.x - offset) + "px";
+          launch0.style.top = "" + (baseY + pos.y - offset) + "px";
           launch0.className = "dir" + dir;
           arrow0.innerHTML = ARROWS[dir];
           launch0.style.visibility = "visible";
